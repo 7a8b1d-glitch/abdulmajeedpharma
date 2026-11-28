@@ -8,6 +8,7 @@ simple deployments.
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi import Request
@@ -68,6 +69,21 @@ async def health() -> dict:
     return {"status": "ok", "app": settings.app_name, "env": settings.app_env}
 
 
+@app.get("/download/{filename}", tags=["app"], include_in_schema=False)
+async def download_apk(filename: str):
+    """Serve the signed Android build with the MIME type Android expects."""
+    safe = Path(filename).name  # no traversal: strip any directory component
+    candidate = settings.web_dist_path / "download" / safe
+    if candidate.suffix.lower() != ".apk" or not candidate.is_file():
+        return JSONResponse({"detail": "الملف غير موجود"}, status_code=404)
+    return FileResponse(
+        candidate,
+        media_type="application/vnd.android.package-archive",
+        filename=safe,
+        headers={"Cache-Control": "public, max-age=3600"},
+    )
+
+
 @app.get("/api", tags=["system"])
 async def api_index() -> dict:
     return {"name": settings.app_name, "docs": "/docs", "prefix": settings.api_prefix}
@@ -83,9 +99,16 @@ if (_dist / "index.html").exists():
 
     @app.get("/{full_path:path}", include_in_schema=False)
     async def spa(full_path: str):
-        candidate = _dist / full_path
-        if full_path and candidate.is_file():
-            return FileResponse(candidate)
+        # Confine static serving to the build directory: reject any path that
+        # resolves outside it (../ traversal, encoded or otherwise).
+        if full_path:
+            candidate = (_dist / full_path).resolve()
+            try:
+                candidate.relative_to(_dist.resolve())
+            except ValueError:
+                return JSONResponse({"detail": "المسار غير صالح"}, status_code=404)
+            if candidate.is_file():
+                return FileResponse(candidate)
         return FileResponse(_dist / "index.html")
 
 else:  # pragma: no cover - dev mode without built front-end

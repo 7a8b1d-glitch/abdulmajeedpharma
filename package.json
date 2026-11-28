@@ -8,6 +8,9 @@
     "dev": "bash scripts/run_dev.sh",
     "build": "cd web && npm run build",
     "test": "cd backend && ../.venv/bin/python -m pytest -q",
-    "typecheck": "cd web && npm run typecheck"
+    "typecheck": "cd web && npm run typecheck",
+    "build:android": ".venv/bin/python scripts/export_catalog.py && cd web && npm run build:android",
+    "apk": ".venv/bin/python scripts/export_catalog.py && cd web && npm run build:android && cd .. && .venv/bin/python android/build_apk.py",
+    "apk:serve": ".venv/bin/python scripts/publish_apk.py"
   }
 }

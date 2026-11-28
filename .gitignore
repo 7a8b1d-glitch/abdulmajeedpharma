@@ -40,6 +40,17 @@ mobile/.flutter-plugins-dependencies
 mobile/pubspec.lock
 *.iml
 
+# ---- Android build artifacts & local toolchain ----
+android/build/
+android/tools/
+android/keystore/
+android/app/src/main/assets/www/
+web/dist-android/
+!android/app/src/main/res/mipmap-anydpi-v26/
+# Built app shipped with the repo so downloads work without a build step:
+!web/public/download/*.apk
+!backend/webapp/download/*.apk
+
 # ---- OS / editors ----
 .DS_Store
 Thumbs.db

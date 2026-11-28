@@ -7,6 +7,9 @@ import {
   ListTree,
   Loader2,
   Moon,
+  Package,
+  Smartphone,
+  Download,
   Server,
   Stethoscope,
   Sun,
@@ -14,6 +17,7 @@ import {
   UserCog,
 } from "lucide-react";
 import { useApp } from "../lib/app-context";
+import { isNativeShell, requestApkDownload } from "../lib/native";
 import { api } from "../lib/api";
 import type { Stats } from "../lib/types";
 
@@ -101,6 +105,32 @@ export function Settings() {
             {healthy === null ? "…" : healthy ? "سليم" : "خطأ"}
           </span>
         </div>
+
+        <button type="button" className="list-row" onClick={requestApkDownload}>
+          <span className="ic" style={{ background: "var(--teal-soft)", color: "var(--teal)" }}>
+            <Smartphone size={18} />
+          </span>
+          <span className="tx">
+            <b>تطبيق أندرويد (APK)</b>
+            <span>
+              {isNativeShell()
+                ? "أنت تستخدم التطبيق الأصلي — يعمل دون إنترنت"
+                : "نسخة 1.0.0 — 0.7 ميغابايت — تعمل دون إنترنت"}
+            </span>
+          </span>
+          <Download size={17} className="muted" />
+        </button>
+
+        <a className="list-row" href="/download/APH-1.0.0.apk" download="APH-1.0.0.apk">
+          <span className="ic">
+            <Package size={18} />
+          </span>
+          <span className="tx">
+            <b>تنزيل مباشر للملف</b>
+            <span>APH-1.0.0.apk — موقّع وجاهز للتثبيت</span>
+          </span>
+          <ChevronLeft size={18} className="muted" />
+        </a>
 
         <Link to="/admin" className="list-row">
           <span className="ic">

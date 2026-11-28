@@ -164,3 +164,32 @@ async def test_seed_is_idempotent(client):
         result = await seed_from_json(session)
     assert result["drugs_created"] == 0
     assert result["classes_created"] == 0
+
+
+async def test_apk_download_route(client):
+    """The signed APK must be served with the Android MIME type."""
+    resp = await client.get("/download/APH-1.0.0.apk")
+    if resp.status_code == 404:
+        pytest.skip("APK not published in this environment")
+    assert resp.status_code == 200
+    assert resp.headers["content-type"] == "application/vnd.android.package-archive"
+    assert len(resp.content) > 100_000
+    assert resp.content[:2] == b"PK"  # APKs are ZIP archives
+
+
+async def test_apk_download_rejects_non_apk(client):
+    assert (await client.get("/download/secrets.txt")).status_code == 404
+    assert (await client.get("/download/catalog.json")).status_code == 404
+
+
+async def test_static_serving_is_confined_to_build_dir(client):
+    """Encoded traversal must never escape the web build directory."""
+    for path in (
+        "/..%2Fapp%2Fmain.py",
+        "/%2e%2e%2fapp%2fmain.py",
+        "/..%2F..%2FREADME.md",
+    ):
+        resp = await client.get(path)
+        body = resp.text
+        assert "from fastapi" not in body
+        assert "Abdulmajeedpharma (APH)" not in body

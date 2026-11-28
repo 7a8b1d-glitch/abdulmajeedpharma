@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">APH — دليل الأدوية</string>
+    <string name="dlg_install_title">تثبيت التطبيق</string>
+    <string name="dlg_install_msg">سيتم تنزيل ملف APH (حوالي 5 ميغابايت) وتثبيته على جهازك. هل تريد المتابعة؟</string>
+    <string name="btn_download">تنزيل وتثبيت</string>
+    <string name="btn_cancel">لاحقاً</string>
+    <string name="btn_settings">فتح الإعدادات</string>
+    <string name="toast_started">جارٍ تنزيل APH…</string>
+    <string name="toast_failed">تعذر التنزيل — تحقق من الاتصال ثم حاول مجدداً.</string>
+    <string name="dlg_permission_title">السماح بالتثبيت مطلوب</string>
+    <string name="dlg_permission_msg">لتثبيت نسخة التطبيق الأصلية، فعّل «السماح من هذا المصدر» لهذا التطبيق من إعدادات الجهاز.</string>
+</resources>
