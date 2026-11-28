@@ -18,7 +18,12 @@
 ## التشغيل السريع
 
 ```bash
-# 1) الباك اند (يخدم الواجهة المبنية أيضاً على نفس المنفذ)
+npm run serve        # يهيّئ البيئة ويبني الواجهة (إن لزم) ويشغّل كل شيء على المنفذ 8000
+```
+
+أو يدوياً:
+
+```bash
 python3 -m venv .venv
 .venv/bin/pip install -r backend/requirements.txt
 .venv/bin/uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port 8000

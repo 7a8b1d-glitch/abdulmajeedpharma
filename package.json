@@ -1,0 +1,13 @@
+{
+  "name": "aph",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Abdulmajeedpharma (APH) — Arabic drug reference app (API + web)",
+  "scripts": {
+    "serve": "bash scripts/serve.sh",
+    "dev": "bash scripts/run_dev.sh",
+    "build": "cd web && npm run build",
+    "test": "cd backend && ../.venv/bin/python -m pytest -q",
+    "typecheck": "cd web && npm run typecheck"
+  }
+}
