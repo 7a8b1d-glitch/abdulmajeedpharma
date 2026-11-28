@@ -1,0 +1,83 @@
+"""FastAPI application entry point.
+
+When `web/dist` exists (production build) the same server also hosts the web
+app, so a single port serves both the UI and the API — ideal for previews and
+simple deployments.
+"""
+
+from __future__ import annotations
+
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+
+from app.api.api_router import api_router
+from app.core.config import settings
+from app.core.database import init_models
+from app.services.catalog_service import seed_from_json
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    await init_models()
+    from app.core.database import SessionLocal
+
+    async with SessionLocal() as session:
+        try:
+            await seed_from_json(session)
+        except Exception as exc:  # pragma: no cover - seed must never block boot
+            print(f"[startup] seed skipped: {exc}")
+    yield
+
+
+app = FastAPI(
+    title="Abdulmajeedpharma API",
+    description="واجهة برمجية لكتالوج الأدوية — منصة عبدالمجيد للصيدلة",
+    version="1.0.0",
+    lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"] if settings.cors_origins == "*" else [o.strip() for o in settings.cors_origins.split(",")],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.get("/health", tags=["system"])
+async def health() -> dict:
+    return {"status": "ok", "app": settings.app_name, "env": settings.app_env}
+
+
+@app.get("/api", tags=["system"])
+async def api_index() -> dict:
+    return {"name": settings.app_name, "docs": "/docs", "prefix": settings.api_prefix}
+
+
+app.include_router(api_router, prefix=settings.api_prefix)
+
+_dist = settings.web_dist_path
+if (_dist / "index.html").exists():
+    assets = _dist / "assets"
+    if assets.exists():
+        app.mount("/assets", StaticFiles(directory=assets), name="assets")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    async def spa(full_path: str):
+        candidate = _dist / full_path
+        if full_path and candidate.is_file():
+            return FileResponse(candidate)
+        return FileResponse(_dist / "index.html")
+
+else:  # pragma: no cover - dev mode without built front-end
+
+    @app.get("/", include_in_schema=False)
+    async def root() -> JSONResponse:
+        return JSONResponse(
+            {"app": settings.app_name, "message": "الواجهة غير مبنية بعد — شغّل الناشر ثم أعد تشغيل الخادم."}
+        )

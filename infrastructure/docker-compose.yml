@@ -1,0 +1,34 @@
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: infrastructure/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      # Local demo uses SQLite. For production point DATABASE_URL at PostgreSQL:
+      # DATABASE_URL=postgresql+asyncpg://user:pass@db:5432/aph
+      DATABASE_URL: ""
+      SQLITE_PATH: backend/data/aph.sqlite3
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production-min-32-chars}
+      APP_ENV: ${APP_ENV:-production}
+    volumes:
+      - aph-data:/app/backend/data
+    restart: unless-stopped
+
+  # Optional PostgreSQL for production-like runs:
+  # docker compose --profile postgres up
+  db:
+    image: postgres:16-alpine
+    profiles: ["postgres"]
+    environment:
+      POSTGRES_USER: aph
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-aph}
+      POSTGRES_DB: aph
+    volumes:
+      - aph-pg:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  aph-data:
+  aph-pg:
